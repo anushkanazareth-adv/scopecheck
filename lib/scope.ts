@@ -226,19 +226,25 @@ function matchingProfiles(idea: string): Profile[] {
 export function getFlow(brief: Brief, state: string): Step[] {
   const profile = matchingProfiles(brief.idea)[0] ?? fallback
   const steps = state === 'Empty / First-Time State' ? profile.first : state === 'Error / Offline State' ? profile.error : profile.happy
-  const categoryTip: Record<Category, string> = {
-    'Consumer Mobile': 'If the connection drops, keep their work.',
-    'B2B SaaS': 'For shared work, check who has access.',
-    'D2C E-Commerce': 'If there is a cost or offer, show the details clearly.',
-    'Fintech': 'If money is involved, show the amount before anything happens.',
+  const categoryTips: Record<Category, [string, string, string, string]> = {
+    'Consumer Mobile': ['Make the starting point easy to find on a phone.', 'Keep the controls easy to use on a small screen.', 'Keep their work if the connection drops.', 'Make the result easy to find again on their phone.'],
+    'B2B SaaS': ['Show it where people already work with their team.', 'Make it clear who can take this action.', 'Check access before changing shared work.', 'Show teammates what changed when it affects them.'],
+    'D2C E-Commerce': ['Put it where shoppers would expect to find it.', 'Make any offer or cost clear before they continue.', 'Check that any item or offer is still available.', 'Show what happens next, including any relevant order or offer details.'],
+    'Fintech': ['Show it alongside the relevant account or money task.', 'Make any amounts or costs clear before someone acts.', 'Check important details before sending or charging anything.', 'Show the actual status of any money-related action.'],
   }
-  const constraintTip: Record<Constraint, string> = {
-    'Ship in 1 Week (MVP)': 'Keep the first version small',
-    'High User Drop-off Risk': 'Make it easy to come back',
-    'Low Trust / First-Time Users': 'Explain before asking',
-    'Complex Edge Cases': 'Make a safe retry possible',
+  const constraintTips: Record<Constraint, [string, string, string, string]> = {
+    'Ship in 1 Week (MVP)': ['Start with one clear entry point', 'Build only the essential action', 'Check only what is needed to proceed safely', 'Show one clear result'],
+    'High User Drop-off Risk': ['Make the first step easy to spot', 'Keep this step short', 'Keep their progress if they leave', 'Give them a clear next step'],
+    'Low Trust / First-Time Users': ['Explain what this does before asking', 'Make any commitment clear', 'Explain why details are needed', 'Be honest about what happened'],
+    'Complex Edge Cases': ['Make it easy to return', 'Keep their work if something goes wrong', 'Check for incomplete or conflicting details', 'Offer a safe way to recover'],
   }
-  return steps.map((step, index) => index === 2 ? { ...step, text: `${step.text} ${categoryTip[brief.category]}` } : index === 3 ? { ...step, note: constraintTip[brief.constraint] } : step)
+  const idea = brief.idea.trim()
+  const audience = brief.audience.trim()
+  return steps.map((step, index) => ({
+    title: `${step.title} — ${idea}`,
+    text: `For ${audience} (${brief.category}): ${step.text} ${categoryTips[brief.category][index]}`,
+    note: `${step.note}. ${constraintTips[brief.constraint][index]} (${brief.constraint})`,
+  }))
 }
 
 export function getCases(brief: Brief): EdgeCase[] {
